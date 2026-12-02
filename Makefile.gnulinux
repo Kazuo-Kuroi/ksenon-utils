@@ -29,12 +29,13 @@ LIB = lib/libxn.a
 LIBOBJS = lib/getopt.o lib/mode.o lib/plat_gnulinux.o lib/util.o lib/walk.o
 
 # Programs with their own binary.
-PROGS = cmd/basename cmd/cat cmd/chmod cmd/chown cmd/cmp cmd/comm cmd/cut \
-        cmd/date cmd/dd cmd/df cmd/dirname cmd/du cmd/echo cmd/env cmd/expr \
-        cmd/false cmd/head cmd/id cmd/ls cmd/mkdir cmd/mkfifo cmd/mv \
-        cmd/nice cmd/od cmd/paste cmd/printf cmd/pwd cmd/rm cmd/rmdir \
-        cmd/sleep cmd/sort cmd/tail cmd/tee cmd/test cmd/touch cmd/tr \
-        cmd/true cmd/tty cmd/uname cmd/uniq cmd/wc cmd/who
+PROGS = cmd/basename cmd/cat cmd/chmod cmd/chown cmd/cksum cmd/cmp cmd/comm \
+        cmd/cut cmd/date cmd/dd cmd/df cmd/dirname cmd/du cmd/echo cmd/env \
+        cmd/expr cmd/false cmd/head cmd/id cmd/link cmd/logname cmd/ls \
+        cmd/mkdir cmd/mkfifo cmd/mv cmd/nice cmd/od cmd/paste cmd/pathchk \
+        cmd/printf cmd/pwd cmd/rm cmd/rmdir cmd/sleep cmd/sort cmd/tail \
+        cmd/tee cmd/test cmd/touch cmd/tr cmd/true cmd/tty cmd/uname \
+        cmd/uniq cmd/unlink cmd/wc cmd/who
 
 # Names that are hard links to another binary.
 LINKS = cmd/cp cmd/ln cmd/chgrp cmd/[
@@ -49,14 +50,15 @@ $(LIB): $(LIBOBJS)
 $(LIBOBJS): include/xn.h
 
 # The objects inherit struct layouts from the shared header.
-CMDOBJS = cmd/basename.o cmd/cat.o cmd/chmod.o cmd/chown.o cmd/cmp.o \
-          cmd/comm.o cmd/cut.o cmd/date.o cmd/dd.o cmd/df.o cmd/dirname.o \
-          cmd/du.o cmd/echo.o cmd/env.o cmd/expr.o cmd/false.o cmd/head.o \
-          cmd/id.o cmd/ls.o cmd/mkdir.o cmd/mkfifo.o cmd/mv.o cmd/nice.o \
-          cmd/od.o cmd/paste.o cmd/printf.o cmd/pwd.o cmd/rm.o cmd/rmdir.o \
+CMDOBJS = cmd/basename.o cmd/cat.o cmd/chmod.o cmd/chown.o cmd/cksum.o \
+          cmd/cmp.o cmd/comm.o cmd/cut.o cmd/date.o cmd/dd.o cmd/df.o \
+          cmd/dirname.o cmd/du.o cmd/echo.o cmd/env.o cmd/expr.o \
+          cmd/false.o cmd/head.o cmd/id.o cmd/link.o cmd/logname.o cmd/ls.o \
+          cmd/mkdir.o cmd/mkfifo.o cmd/mv.o cmd/nice.o cmd/od.o cmd/paste.o \
+          cmd/pathchk.o cmd/printf.o cmd/pwd.o cmd/rm.o cmd/rmdir.o \
           cmd/sleep.o cmd/sort.o cmd/tail.o cmd/tee.o cmd/test.o cmd/touch.o \
-          cmd/tr.o cmd/true.o cmd/tty.o cmd/uname.o cmd/uniq.o cmd/wc.o \
-          cmd/who.o
+          cmd/tr.o cmd/true.o cmd/tty.o cmd/uname.o cmd/uniq.o cmd/unlink.o \
+          cmd/wc.o cmd/who.o
 
 $(CMDOBJS): include/xn.h
 
@@ -74,6 +76,8 @@ cmd/cat: cmd/cat.o
 cmd/chmod: cmd/chmod.o
 	$(CMDLINK)
 cmd/chown: cmd/chown.o
+	$(CMDLINK)
+cmd/cksum: cmd/cksum.o
 	$(CMDLINK)
 cmd/cmp: cmd/cmp.o
 	$(CMDLINK)
@@ -103,6 +107,10 @@ cmd/head: cmd/head.o
 	$(CMDLINK)
 cmd/id: cmd/id.o
 	$(CMDLINK)
+cmd/link: cmd/link.o
+	$(CMDLINK)
+cmd/logname: cmd/logname.o
+	$(CMDLINK)
 cmd/ls: cmd/ls.o
 	$(CMDLINK)
 cmd/mkdir: cmd/mkdir.o
@@ -116,6 +124,8 @@ cmd/nice: cmd/nice.o
 cmd/od: cmd/od.o
 	$(CMDLINK)
 cmd/paste: cmd/paste.o
+	$(CMDLINK)
+cmd/pathchk: cmd/pathchk.o
 	$(CMDLINK)
 cmd/printf: cmd/printf.o
 	$(CMDLINK)
@@ -146,6 +156,8 @@ cmd/tty: cmd/tty.o
 cmd/uname: cmd/uname.o
 	$(CMDLINK)
 cmd/uniq: cmd/uniq.o
+	$(CMDLINK)
+cmd/unlink: cmd/unlink.o
 	$(CMDLINK)
 cmd/wc: cmd/wc.o
 	$(CMDLINK)

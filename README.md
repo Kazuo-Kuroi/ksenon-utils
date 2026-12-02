@@ -1,6 +1,6 @@
 # Xenon Utils
 
-A System V style set of 45 core utilities, written in C99 against
+A System V style set of 50 core utilities, written in C99 against
 POSIX-2001/XSI. MIT licensed. Targets: GNU/Linux, and Belka (Ksenon's
 kernel).
 
@@ -10,25 +10,24 @@ make -f Makefile.gnulinux check
 make -f Makefile.gnulinux install PREFIX=/usr/local
 ```
 
-## The 45 utilities
+## The 50 utilities
 
-"Basic 45" has no standard definition, so this is the chosen set:
-
-    basename cat chgrp chmod chown cmp comm cp cut date dd df dirname du
-    echo env expr false head id ln ls mkdir mkfifo mv nice od paste printf
-    pwd rm rmdir sleep sort tail tee test touch tr true tty uname uniq wc
-    who
+    basename cat chgrp chmod chown cksum cmp comm cp cut date dd df dirname
+    du echo env expr false head id link ln logname ls mkdir mkfifo mv nice
+    od paste pathchk printf pwd rm rmdir sleep sort tail tee test touch tr
+    true tty uname uniq unlink wc who
 
 `[` is provided as a link to `test` and is not counted. Deferred candidates:
-cksum, csplit, expand, fold, join, logname, nl, nohup, pathchk, pr, split,
+csplit, expand, fold, join, nl, nohup, pr, split,
 tsort, unexpand.
 
 ## Belka
 
 Belka builds these itself, as part of its root image: its build compiles
 `cmd/` and `lib/` (with `lib/plat_belka.c` in place of
-`lib/plat_gnulinux.c`) with the same flags as `Makefile.gnulinux`, and
-links each program statically against its C library, mlibc. On Belka the
+`lib/plat_gnulinux.c`) with the same language flags as
+`Makefile.gnulinux` and links the programs against mlibc. The shared
+`mv`/`cp`/`ln` binary is static. On Belka the
 mount table is System V's `/etc/mnttab` and a device number keeps the
 major number in its upper 32 bits.
 
@@ -81,6 +80,9 @@ These are real gaps, listed so that they can be closed.
   POSIX-2001 has no `lutimes`.
 - **`sort`** holds all input in memory, and `-m` sorts rather than merges.
 - **`who`** reads only the system database; it takes no file operand.
+- **`pathchk`** relies on pathname lookup for filesystem character
+  restrictions. It can miss creation-only restrictions on absent names
+  when a filesystem reports them as nonexistent during lookup.
 
 ## Provenance
 

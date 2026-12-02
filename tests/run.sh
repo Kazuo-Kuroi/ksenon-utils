@@ -68,13 +68,71 @@ ftime() {
 XDEVDIR=${XDEVDIR:-/dev/shm}
 
 # --- every expected binary and link exists ---
-for tool in basename cat chgrp chmod chown cmp comm cp cut date dd df dirname \
-            du echo env expr false head id ln ls mkdir mkfifo mv nice od \
-            paste printf pwd rm rmdir sleep sort tail tee test touch tr true \
-            tty uname uniq wc who; do
+for tool in basename cat chgrp chmod chown cksum cmp comm cp cut date dd df \
+            dirname du echo env expr false head id link ln logname ls mkdir \
+            mkfifo mv nice od paste pathchk printf pwd rm rmdir sleep sort \
+            tail tee test touch tr true tty uname uniq unlink wc who; do
     check "exists $tool" 0 "" test -x "$XN/$tool"
 done
-check "tool count" 0 "45" sh -c 'cd "$1" && ls | grep -cv -e "\.[co]$" -e "^\[$"' sh "$XN"
+check "tool count" 0 "50" sh -c 'cd "$1" && ls | grep -cv -e "\.[co]$" -e "^\[$"' sh "$XN"
+
+# --- cksum ---
+check "cksum empty" 0 "4294967295 0" xn cksum </dev/null
+check "cksum stdin" 0 "930766865 9" sh_in 123456789 xn cksum
+printf 'abc\n' > sums
+printf 123456789 > ./-
+dd if=/dev/zero of=sum256 bs=256 count=1 2>/dev/null
+check "cksum files" 0 "1112837078 4 sums
+4215202376 256 sum256" xn cksum sums sum256
+check "cksum missing file" 1 "1112837078 4 sums" xn cksum nonexistent sums
+check "cksum literal dash" 0 "930766865 9 -" xn cksum -
+rm -f sums ./- sum256
+
+# --- pathchk ---
+check "pathchk needs an operand" 1 "" xn pathchk
+check "pathchk native missing path" 0 "" xn pathchk "/tmp/missing x/subdir"
+check "pathchk native empty path" 1 "" xn pathchk ""
+check "pathchk portable alphabet" 0 "" xn pathchk -p -- A_z09./-dash '-dash'
+check "pathchk portable rejects spaces" 1 "" xn pathchk -p "./space x"
+check "pathchk portable 14 bytes" 0 "" xn pathchk -p 12345678901234
+check "pathchk portable 15 bytes" 1 "" xn pathchk -p 123456789012345
+portable_path=$(awk 'BEGIN { for (i=0; i<17; i++) printf "12345678901234/" }')
+check "pathchk portable 255 bytes" 0 "" xn pathchk -p "$portable_path"
+check "pathchk portable 256 bytes" 1 "" xn pathchk -p "${portable_path}a"
+long_name=$(printf '%0256d' 0)
+check "pathchk long missing component" 1 "" xn pathchk "missing/$long_name"
+: > nondir
+check "pathchk nondirectory parent" 1 "" xn pathchk nondir/child
+ln -s . pathlink
+check "pathchk through symlink" 0 "" xn pathchk pathlink/future
+rm -f nondir pathlink
+if [ "$(id -u)" -ne 0 ]; then
+    mkdir unsearchable
+    chmod 000 unsearchable
+    check "pathchk unsearchable parent" 1 "" xn pathchk unsearchable/future
+    check "pathchk -p ignores filesystem" 0 "" xn pathchk -p unsearchable/future
+    chmod 700 unsearchable
+    rmdir unsearchable
+fi
+
+# --- logname, link and unlink ---
+check "logname rejects operands" 1 "" xn logname extra
+printf 'hard link\n' > orig
+check "link creates hard link" 0 "" xn link orig duplicate
+check "link shares inode" 0 "" test orig -ef duplicate
+mkdir targetdir
+check "link rejects directory destination" 1 "" xn link orig targetdir
+check "link leaves existing destination" 1 "" xn link orig duplicate
+check "unlink rejects extra operands" 1 "" xn unlink duplicate orig
+check "unlink removes one name" 0 "" xn unlink duplicate
+check "unlink leaves other link" 0 "hard link" cat orig
+check "unlink missing file" 1 "" xn unlink duplicate
+check "unlink rejects directories" 1 "" xn unlink targetdir
+ln -s orig sym
+check "unlink removes symlink" 0 "" xn unlink sym
+check "unlink leaves symlink target" 0 "hard link" cat orig
+rm -f orig
+rmdir targetdir
 
 # --- shared-binary behaviour ---
 check "cp is mv" 0 "" test "$XN/cp" -ef "$XN/mv"
